@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wallboard — SketchRush</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/css/material.css" />
+  </head>
+  <body>
+    <header class="app-bar">
+      <div class="app-brand">
+        <span class="app-brand-dot" aria-hidden="true">S</span>
+        <span id="wall-title">SketchRush</span>
+      </div>
+      <div class="app-bar-meta">
+        <span id="wall-room-chip" class="chip chip-primary hidden"></span>
+      </div>
+    </header>
+
+    <main class="page-shell page-shell-wall">
+      <!-- Error / Missing Room -->
+      <section id="view-error" class="card wall-lobby hidden">
+        <h1 class="card-title">Room not found</h1>
+        <p id="wall-error-text" class="card-subtitle">Check the room code and try again.</p>
+      </section>
+
+      <!-- 1. Lobby -->
+      <section id="view-lobby" class="card wall-lobby hidden">
+        <h1 id="wall-game-name" style="font-size: clamp(1.6rem, 3vw, 2.5rem); margin: 0;">SketchRush</h1>
+        <div id="wall-room-id" data-testid="wall-room-id" class="wall-room-code"></div>
+        <p id="wall-join-url" style="font-size: clamp(1.1rem, 2.4vw, 1.8rem); font-weight: 600; margin: 12px 0;"></p>
+        <div style="margin-top: 16px;">
+          <span class="chip chip-primary" style="font-size: 1.25rem; padding: 10px 22px;">
+            Players joined: <span id="wall-player-count" data-testid="player-count">0</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- 2 & 3. Live / Ended / Revealed -->
+      <section id="view-round" class="hidden">
+        <div class="round-header">
+          <div class="round-header-left">
+            <span
+              id="wall-round-label"
+              data-testid="round-label"
+              class="chip chip-primary"
+              style="font-size: 1.15rem;"
+            ></span>
+            <span class="chip" style="font-size: 1.15rem;">
+              Drawing: <strong id="wall-drawer-name" data-testid="drawer-name"></strong>
+            </span>
+          </div>
+          <div id="wall-timer" data-testid="timer" class="timer-pill timer-pill-lg" aria-live="polite">60s</div>
+        </div>
+
+        <div id="wall-ended-banner" class="revealed-banner hidden">
+          <div style="font-size: 1.3rem; font-weight: 800;">Round over</div>
+          <div id="wall-revealed-wrap" class="hidden" style="margin-top: 6px;">
+            <span>The word was: </span>
+            <strong id="wall-revealed-word" data-testid="revealed-word" class="revealed-word-text"></strong>
+          </div>
+        </div>
+
+        <div class="wall-live-grid">
+          <div class="canvas-stage">
+            <div class="canvas-frame">
+              <canvas id="wall-canvas" data-testid="canvas" class="draw-canvas"></canvas>
+            </div>
+            <div id="wall-mask" data-testid="mask" class="mask-display mask-display-wall"></div>
+          </div>
+
+          <div class="side-panel">
+            <div class="card">
+              <h2 class="card-title" style="font-size: 1.2rem;">Guessed it!</h2>
+              <div id="wall-solved-badges" data-testid="solved-badges" class="solved-badges"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Final Leaderboard Podium -->
+      <section id="view-final" class="card hidden">
+        <h1 class="card-title" style="font-size: clamp(1.8rem, 4vw, 2.8rem); text-align: center;">
+          Final Leaderboard
+        </h1>
+        <div id="wall-leaderboard" data-testid="leaderboard"></div>
+      </section>
+    </main>
+
+    <div id="snackbar" class="snackbar hidden" role="status" aria-live="polite"></div>
+    <script type="module" src="/js/wall.js"></script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SketchRush — Live Multiplayer Drawing &amp; Guessing</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/css/material.css" />
+  </head>
+  <body>
+    <header class="app-bar">
+      <a class="app-brand" href="/">
+        <span class="app-brand-dot" aria-hidden="true">S</span>
+        <span>SketchRush</span>
+      </a>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero">
+        <h1>SketchRush</h1>
+        <p>Draw fast, guess faster. Create a room, share the link, and play together — rounds run automatically.</p>
+      </section>
+
+      <section class="home-actions" aria-label="Primary actions">
+        <a class="action-card" href="/play?mode=create" data-testid="home-create">
+          <div>
+            <div class="action-card-title">Create a room</div>
+            <p class="action-card-desc">
+              Pick a word pack and rounds, get a shareable invite link, and start playing — no host needed.
+            </p>
+          </div>
+          <span class="action-card-cta">Create &amp; play</span>
+        </a>
+
+        <a class="action-card" href="/play" data-testid="home-join">
+          <div>
+            <div class="action-card-title">Join a room</div>
+            <p class="action-card-desc">
+              Enter a 6-character Room ID from a friend and jump straight into sketching or guessing.
+            </p>
+          </div>
+          <span class="action-card-cta">Join a room</span>
+        </a>
+      </section>
+
+      <p class="helper-note" style="text-align: center; margin-top: 28px;">
+        Running a stage or projector event? <a href="/host" data-testid="home-host" style="color: var(--md-primary); font-weight: 600;">Open Host Console</a>
+      </p>
+    </main>
+  </body>
+</html>

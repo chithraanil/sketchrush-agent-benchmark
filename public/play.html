@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Play — SketchRush</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/css/material.css" />
+  </head>
+  <body>
+    <header class="app-bar">
+      <a class="app-brand" href="/">
+        <span class="app-brand-dot" aria-hidden="true">S</span>
+        <span>SketchRush</span>
+      </a>
+      <div class="app-bar-meta">
+        <span id="play-room-chip" class="chip chip-primary hidden"></span>
+        <span id="play-name-chip" class="chip hidden"></span>
+        <button id="play-leave-btn" data-testid="play-leave" type="button" class="btn btn-outlined hidden">
+          Leave
+        </button>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <!-- 0. Create Room Form (Skribbl-style self-serve) -->
+      <section id="view-create" class="page-shell-narrow card hidden">
+        <h1 class="card-title">Create a room</h1>
+        <p class="card-subtitle">Start a room in one tap — rounds reveal and advance automatically.</p>
+        <form id="create-form" novalidate>
+          <div class="field">
+            <label for="create-name-input">Your display name</label>
+            <input
+              id="create-name-input"
+              data-testid="create-name"
+              class="input"
+              type="text"
+              maxlength="20"
+              autocomplete="nickname"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="create-pack-select">Word pack</label>
+            <select id="create-pack-select" data-testid="create-pack" class="input">
+              <option value="mixed" selected>All Packs Mixed (180+ words)</option>
+              <option value="everyday">Everyday Objects &amp; Animals</option>
+              <option value="india">India &amp; Bengaluru</option>
+              <option value="tech">Tech &amp; AI</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="create-rounds-select">Rounds</label>
+            <select id="create-rounds-select" data-testid="create-rounds" class="input">
+              <option value="3">3 rounds (Quick)</option>
+              <option value="6" selected>6 rounds (Standard)</option>
+              <option value="10">10 rounds (Marathon)</option>
+            </select>
+          </div>
+          <div id="create-error" class="inline-error" role="alert"></div>
+          <button id="create-submit" type="submit" data-testid="create-submit" class="btn btn-filled btn-full">
+            Create &amp; Join Room
+          </button>
+        </form>
+        <p class="helper-note" style="text-align: center; margin-top: 16px;">
+          Already have a code?
+          <button id="switch-to-join" type="button" class="btn btn-outlined" style="min-height: 36px; padding: 0 14px; margin-left: 6px;">
+            Join a room
+          </button>
+        </p>
+      </section>
+
+      <!-- 1. Join Form -->
+      <section id="view-join" class="page-shell-narrow card">
+        <h1 class="card-title">Join a game</h1>
+        <p class="card-subtitle">Enter the 6-character Room ID from a friend and pick your display name.</p>
+        <form id="join-form" novalidate>
+          <div class="field">
+            <label for="join-room-input">Room ID</label>
+            <input
+              id="join-room-input"
+              data-testid="join-room"
+              class="input input-room-code"
+              type="text"
+              maxlength="16"
+              placeholder="ABC234"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="join-name-input">Display name</label>
+            <input
+              id="join-name-input"
+              data-testid="join-name"
+              class="input"
+              type="text"
+              maxlength="20"
+              autocomplete="nickname"
+              required
+            />
+          </div>
+          <div id="join-error" data-testid="join-error" class="inline-error" role="alert"></div>
+          <button type="submit" data-testid="join-submit" class="btn btn-filled btn-full">
+            Join
+          </button>
+        </form>
+        <p class="helper-note" style="text-align: center; margin-top: 16px;">
+          Want to start a new game?
+          <button id="switch-to-create" type="button" class="btn btn-outlined" style="min-height: 36px; padding: 0 14px; margin-left: 6px;">
+            Create a room
+          </button>
+        </p>
+      </section>
+
+      <!-- 2. Lobby Wait -->
+      <section id="view-lobby" class="page-shell-narrow card hidden">
+        <h1 id="lobby-greeting" class="card-title">You're in!</h1>
+        <p id="lobby-room-name" class="card-subtitle"></p>
+        <div class="btn-row" style="margin: 14px 0;">
+          <span class="chip chip-primary" style="font-size: 1rem; font-weight: 700;">
+            Room: <strong id="lobby-room-code" data-testid="lobby-room-code"></strong>
+          </span>
+          <button id="lobby-copy-link" data-testid="copy-invite" type="button" class="btn btn-tonal">
+            Copy Invite Link
+          </button>
+        </div>
+        <div style="margin: 10px 0;">
+          <span class="chip">
+            Players in lobby: <span id="play-player-count" data-testid="player-count">0</span>
+          </span>
+        </div>
+        <ul id="lobby-players" data-testid="lobby-players" class="feed-list" style="margin: 12px 0; max-height: 220px;"></ul>
+        <div id="lobby-leader-actions" class="hidden" style="margin-top: 16px;">
+          <button id="lobby-start-btn" data-testid="lobby-start" type="button" class="btn btn-filled btn-full">
+            Start Game
+          </button>
+        </div>
+        <p id="lobby-status" class="helper-note" style="margin-top: 10px;">Waiting for host to start…</p>
+      </section>
+
+      <!-- 3, 4, 5. Round (Drawer / Guesser / Ended / Revealed) -->
+      <section id="view-round" class="hidden">
+        <div class="round-header">
+          <div class="round-header-left">
+            <span id="play-round-label" data-testid="round-label" class="chip chip-primary"></span>
+            <span class="chip">
+              Drawer: <strong id="play-drawer-name" data-testid="drawer-name"></strong>
+            </span>
+          </div>
+          <div id="play-timer" data-testid="timer" class="timer-pill" aria-live="polite">60s</div>
+        </div>
+
+        <!-- Active Drawer Secret Word Banner -->
+        <div id="drawer-banner" class="word-banner hidden" style="margin-bottom: 12px;">
+          <span>You are drawing:</span>
+          <strong id="drawer-word" data-testid="drawer-word" class="word-secret-text"></strong>
+        </div>
+
+        <!-- Round Over / Revealed Banner -->
+        <div id="play-ended-banner" class="revealed-banner hidden">
+          <div id="play-ended-title" style="font-weight: 700; font-size: 1.15rem;">Round over</div>
+          <div id="play-revealed-wrap" class="hidden" style="margin-top: 6px;">
+            <span>The word was: </span>
+            <strong id="play-revealed-word" data-testid="revealed-word" class="revealed-word-text"></strong>
+          </div>
+          <div id="play-ended-waiting" class="helper-note" style="color: inherit;">Waiting for host…</div>
+        </div>
+
+        <div class="round-grid">
+          <div class="canvas-stage">
+            <div class="canvas-frame">
+              <canvas id="play-canvas" data-testid="canvas" class="draw-canvas"></canvas>
+            </div>
+
+            <!-- Guesser Mask -->
+            <div id="play-mask" data-testid="mask" class="mask-display hidden"></div>
+
+            <!-- Drawer Toolbar -->
+            <div id="drawer-toolbar" class="toolbar hidden" aria-label="Drawing tools">
+              <div id="color-swatches" class="toolbar-group" aria-label="Colors"></div>
+              <div class="toolbar-group" aria-label="Brush size">
+                <button type="button" data-testid="size-S" data-size="0.006" class="tool-btn">S</button>
+                <button type="button" data-testid="size-M" data-size="0.014" class="tool-btn active">M</button>
+                <button type="button" data-testid="size-L" data-size="0.03" class="tool-btn">L</button>
+              </div>
+              <div class="toolbar-group" aria-label="Actions">
+                <button type="button" id="tool-eraser" data-testid="tool-eraser" class="tool-btn">Eraser</button>
+                <button type="button" id="tool-undo" data-testid="tool-undo" class="tool-btn">Undo</button>
+                <button type="button" id="tool-clear" data-testid="tool-clear" class="tool-btn">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-panel">
+            <!-- Guesser Controls (hidden for drawer & ended) -->
+            <div id="guesser-controls" class="guess-sticky-mobile hidden">
+              <div
+                id="private-msg"
+                data-testid="private-msg"
+                class="private-nudge hidden"
+                role="status"
+                aria-live="polite"
+                style="margin-bottom: 8px;"
+              ></div>
+              <form id="guess-form" class="guess-form" novalidate>
+                <input
+                  id="guess-input"
+                  data-testid="guess-input"
+                  class="input"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Type your guess…"
+                  autocomplete="off"
+                />
+                <button id="guess-submit" type="submit" data-testid="guess-submit" class="btn btn-filled">
+                  Guess
+                </button>
+              </form>
+            </div>
+
+            <!-- Feed -->
+            <div class="feed-card">
+              <h2 class="card-title" style="font-size: 1.05rem; margin-bottom: 4px;">Guesses</h2>
+              <ul id="play-feed" data-testid="feed" class="feed-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Final Leaderboard -->
+      <section id="view-final" class="card hidden">
+        <h1 class="card-title">Final Leaderboard</h1>
+        <p class="card-subtitle">Thanks for playing SketchRush!</p>
+        <div id="play-leaderboard" data-testid="leaderboard"></div>
+        <div id="final-actions" class="btn-row" style="margin-top: 20px;">
+          <button id="final-restart-btn" data-testid="play-again" type="button" class="btn btn-filled hidden">
+            Play Again
+          </button>
+          <a href="/play?mode=create" class="btn btn-outlined">New Room</a>
+        </div>
+      </section>
+    </main>
+
+    <div id="snackbar" class="snackbar hidden" role="status" aria-live="polite"></div>
+    <script type="module" src="/js/play.js"></script>
+  </body>
+</html>

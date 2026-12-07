@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Host Console — SketchRush</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/css/material.css" />
+  </head>
+  <body>
+    <header class="app-bar">
+      <a class="app-brand" href="/">
+        <span class="app-brand-dot" aria-hidden="true">S</span>
+        <span>SketchRush Host</span>
+      </a>
+      <div class="app-bar-meta">
+        <span id="host-room-chip" class="chip chip-primary hidden"></span>
+        <button id="host-logout-btn" type="button" class="btn btn-outlined hidden">Sign out</button>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <!-- 1. Login View -->
+      <section id="view-login" class="page-shell-narrow card hidden">
+        <h1 class="card-title">Host sign in</h1>
+        <p class="card-subtitle">Enter the private host passcode to create and control a game.</p>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="host-passcode-input">Host passcode</label>
+            <input
+              id="host-passcode-input"
+              data-testid="host-passcode"
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <div id="host-error" data-testid="host-error" class="inline-error" role="alert"></div>
+          <button type="submit" data-testid="host-login" class="btn btn-filled btn-full">
+            Sign in
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. Create Game View -->
+      <section id="view-create" class="page-shell-narrow card hidden">
+        <h1 class="card-title">Create a game</h1>
+        <p class="card-subtitle">Choose a game name, one preset word pack, and the number of rounds.</p>
+        <form id="create-form" novalidate>
+          <div class="field">
+            <label for="game-name-input">Game name</label>
+            <input
+              id="game-name-input"
+              data-testid="game-name"
+              class="input"
+              type="text"
+              maxlength="40"
+              placeholder="Friday Sketch Night"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="pack-select">Word pack</label>
+            <select id="pack-select" data-testid="pack-select" class="select" required></select>
+          </div>
+          <div class="field">
+            <label for="rounds-select">Rounds</label>
+            <select id="rounds-select" data-testid="rounds-select" class="select">
+              <option value="3">3 rounds</option>
+              <option value="6" selected>6 rounds</option>
+              <option value="10">10 rounds</option>
+            </select>
+          </div>
+          <div id="create-error" class="inline-error" role="alert"></div>
+          <button type="submit" data-testid="create-game" class="btn btn-filled btn-full">
+            Create game
+          </button>
+        </form>
+      </section>
+
+      <!-- 3. Lobby Console View -->
+      <section id="view-lobby" class="card hidden">
+        <h1 id="lobby-game-name" class="card-title">Lobby</h1>
+        <p class="card-subtitle">Share this Room ID or open the projector wallboard for players to join.</p>
+
+        <div class="room-code-display" id="lobby-room-id" data-testid="room-id"></div>
+
+        <div style="margin-top: 16px;">
+          <span class="chip chip-primary">
+            Players joined: <span id="lobby-player-count" data-testid="player-count">0</span>
+          </span>
+        </div>
+
+        <ul id="lobby-player-list" data-testid="player-list" class="player-list"></ul>
+
+        <div class="btn-row" style="margin-top: 20px;">
+          <a
+            id="show-wall-link"
+            data-testid="show-wall"
+            class="btn btn-tonal"
+            href="#"
+            target="_blank"
+            rel="noopener"
+          >
+            Show wallboard
+          </a>
+          <button id="start-game-btn" type="button" data-testid="start-game" class="btn btn-filled">
+            Start game
+          </button>
+        </div>
+        <p id="lobby-start-hint" class="helper-note">At least 2 players are needed to start.</p>
+      </section>
+
+      <!-- 4 & 5. Round Live / Ended / Revealed View -->
+      <section id="view-round" class="hidden">
+        <div class="round-header">
+          <div class="round-header-left">
+            <span id="host-round-label" data-testid="round-label" class="chip chip-primary"></span>
+            <span class="chip">
+              Drawer: <strong id="host-drawer-name" data-testid="drawer-name"></strong>
+            </span>
+          </div>
+          <div id="host-timer" data-testid="timer" class="timer-pill" aria-live="polite">60s</div>
+        </div>
+
+        <div class="word-banner word-banner-host" style="margin-bottom: 14px;">
+          <span>Secret word (host only):</span>
+          <strong id="host-secret-word" data-testid="host-word" class="word-secret-text"></strong>
+        </div>
+
+        <div class="round-grid">
+          <div class="canvas-stage">
+            <div class="canvas-frame">
+              <canvas id="host-canvas" data-testid="canvas" class="draw-canvas"></canvas>
+            </div>
+            <div id="host-mask" data-testid="mask" class="mask-display"></div>
+          </div>
+
+          <div class="side-panel">
+            <!-- Round Ended / Revealed Summary Card -->
+            <div id="host-summary-card" data-testid="round-summary" class="card hidden">
+              <h2 class="card-title">Round summary</h2>
+              <p id="host-summary-word" class="card-subtitle"></p>
+              <ul id="host-summary-solvers" class="summary-list"></ul>
+              <p id="host-summary-bonus" class="helper-note"></p>
+              <div class="btn-row" style="margin-top: 14px;">
+                <button id="reveal-word-btn" type="button" data-testid="reveal-word" class="btn btn-tonal">
+                  Reveal word
+                </button>
+                <button id="next-round-btn" type="button" data-testid="next-round" class="btn btn-filled">
+                  Next round
+                </button>
+                <button
+                  id="show-leaderboard-btn"
+                  type="button"
+                  data-testid="show-leaderboard"
+                  class="btn btn-filled hidden"
+                >
+                  Show leaderboard
+                </button>
+              </div>
+            </div>
+
+            <!-- Solved Players -->
+            <div class="card">
+              <h2 class="card-title" style="font-size: 1.05rem;">Solved</h2>
+              <div id="host-solved-badges" data-testid="solved-badges" class="solved-badges"></div>
+            </div>
+
+            <!-- Live Guess Feed -->
+            <div class="feed-card">
+              <h2 class="card-title" style="font-size: 1.05rem; margin-bottom: 4px;">Guess feed</h2>
+              <ul id="host-feed" data-testid="feed" class="feed-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Final Leaderboard View -->
+      <section id="view-final" class="card hidden">
+        <h1 class="card-title">Final Leaderboard</h1>
+        <p class="card-subtitle">Top 10 players by total score.</p>
+        <div id="host-leaderboard" data-testid="leaderboard"></div>
+        <div class="btn-row" style="margin-top: 20px;">
+          <button id="host-new-game-btn" type="button" class="btn btn-filled">Create another game</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="snackbar" class="snackbar hidden" role="status" aria-live="polite"></div>
+    <script type="module" src="/js/host.js"></script>
+  </body>
+</html>
